@@ -1,31 +1,50 @@
-"""
-PROJE ÖZETİ: RNN ile IMDB Film Yorumları Duygu Analizi (Sentiment Analysis)
+# RNN ile IMDB Film Yorumları Duygu Analizi
 
-Bu proje iki ana aşamadan oluşur: Modelin eğitimi ve eğitilen modelin yeni verilerle testi.
-"""
+Bu proje, IMDB film yorumlarını kullanarak Recurrent Neural Network (RNN) tabanlı bir model ile duygu analizi gerçekleştirmektedir. Model, bir yorumun pozitif veya negatif olduğunu tahmin eder.
 
-# --- AŞAMA 1: VERİ ÖN İŞLEME (Preprocessing) ---
-# IMDB veri seti, kelimelerin frekanslarına göre sayısallaştırılmış indeksler içerir[cite: 4].
-# Kelime sözlüğü (word_index) oluşturulurken, <PAD>, <START> ve <UNK> gibi özel etiketler 
-# için ilk 3 indeks rezerve edilir[cite: 4].
-# Metinler temizlenirken stop_words (etkisiz kelimeler) çıkarılır ve sadece alfabetik 
-# karakterler bırakılır[cite: 4].
+## Proje Aşamaları
 
-# --- AŞAMA 2: MODEL MİMARİSİ (RNN Structure) ---
-# Model 'Sequential' (ardışık) yapıda kurulmuştur[cite: 4]:
-# 1. Embedding Katmanı: Kelime indekslerini 32 boyutlu yoğun vektörlere dönüştürür[cite: 4].
-# 2. SimpleRNN Katmanı: 32 birimlik RNN hücresi ile metindeki ardışık yapıyı öğrenir[cite: 4].
-# 3. Dense Katmanı: 'sigmoid' aktivasyonu ile 0 (Negatif) ile 1 (Pozitif) arası skor üretir[cite: 4].
+### 1. Veri Ön İşleme (Preprocessing)
 
-# --- AŞAMA 3: EĞİTİM VE KAYDETME ---
-# Model 'binary_crossentropy' kayıp fonksiyonu ve 'adam' optimizer ile eğitilir[cite: 4].
-# Eğitim sonunda model 'rnn_duygu_model.h5' adıyla diske kaydedilir[cite: 4].
+- IMDB veri seti, kelimelerin frekanslarına göre indekslenmiş sayısal veriler içerir.
+- Kelime sözlüğü oluşturulurken şu özel token’lar kullanılır:
+  - <PAD> : Padding işlemleri için
+  - <START> : Cümle başlangıcı
+  - <UNK> : Bilinmeyen kelimeler
+- Metin temizleme adımları:
+  - Stopwords kaldırılır
+  - Noktalama işaretleri temizlenir
+  - Sadece alfabetik karakterler bırakılır
 
-# --- AŞAMA 4: TAHMİN (Prediction) ---
-# Kaydedilen model 'load_model' ile tekrar yüklenir[cite: 3].
-# Kullanıcıdan alınan yeni bir yorum şu adımlardan geçer[cite: 3]:
-#   a. Kelimelere ayırma (Tokenization)
-#   b. Temizleme ve Stopwords çıkarma
-#   c. Sayısal indekslere dönüştürme (Encoding)
-#   d. Sabit uzunluğa getirme (Padding - maxlen=500)
-# Sonuç 0.5'ten büyükse 'Pozitif', küçükse 'Negatif' olarak sınıflandırılır[cite: 3].
+### 2. Model Mimarisi (RNN)
+
+Model Sequential yapı kullanılarak oluşturulmuştur:
+
+1. Embedding Layer
+   - Kelime indekslerini 32 boyutlu vektörlere dönüştürür
+
+2. SimpleRNN Layer
+   - 32 nöron ile metnin sıralı yapısını öğrenir
+
+3. Dense Layer
+   - Sigmoid aktivasyon fonksiyonu kullanır
+   - Çıktı: 0 (Negatif) - 1 (Pozitif) arası değer
+
+### 3. Model Eğitimi
+
+- Kayıp fonksiyonu: binary_crossentropy
+- Optimizasyon algoritması: adam
+- Eğitim tamamlandıktan sonra model şu şekilde kaydedilir:
+
+rnn_duygu_model.h5
+
+### 4. Tahmin (Prediction)
+
+Eğitilen model yeni yorumlar üzerinde test edilir:
+
+1. Tokenization (kelimelere ayırma)
+2. Temizleme ve stopwords kaldırma
+3. Sayısal indekslere dönüştürme (encoding)
+4. Sabit uzunluğa getirme (padding - maxlen=500)
+
+- Model çıktısı 0.5'ten büyükse Pozitif, küçükse Negatif olarak sınıflandırılır.
